@@ -1,0 +1,20 @@
+{
+	"manifest_version": 3,
+	"name": "Home Page",
+	"version": "0.1.0",
+	"description": "New Tab dashboard para Brave com relógio, busca, bookmarks, clima e RSS.",
+	"chrome_url_overrides": {
+		"newtab": "index.html"
+	},
+	"permissions": [
+		"bookmarks",
+		"favicon",
+		"storage"
+	],
+	"host_permissions": [
+		"https://api.open-meteo.com/*",
+		"https://www.reddit.com/*",
+		"https://github.com/*",
+		"https://diolinux.com.br/*"
+	]
+}
