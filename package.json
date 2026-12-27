@@ -20,6 +20,7 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/noto-sans": "^6.0.0",
+		"@internationalized/date": "^3.12.4",
 		"@sveltejs/adapter-static": "^4.0.1",
 		"@sveltejs/enhanced-img": "^1.0.1",
 		"@sveltejs/kit": "^3.3.0",
@@ -31,6 +32,7 @@
 		"@vitejs/devtools-rolldown": "^0.8.3",
 		"@vitejs/devtools-vite": "^0.8.3",
 		"@vitejs/devtools-vitest": "^0.8.3",
+		"bits-ui": "^2.24.3",
 		"cn": "^0.5.2",
 		"eslint": "^10.15.0",
 		"eslint-config-prettier": "^10.1.8",

@@ -43,7 +43,7 @@
 </script>
 
 <div class="flex justify-center">
-	<InputGroup.Root class="h-10 max-w-2xl">
+	<InputGroup.Root class="h-10 max-w-3xl">
 		<InputGroup.Input
 			bind:ref={inputEl}
 			bind:value={query}
