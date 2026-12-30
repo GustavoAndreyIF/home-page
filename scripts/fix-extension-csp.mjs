@@ -16,15 +16,12 @@ if (match) {
 	let code = match[1].trim();
 
 	// 1) Declaração global em strict mode (ES module)
-	code = code.replace(
-		/(__sveltekit_[a-zA-Z0-9_]+)\s*=/g,
-		'globalThis.$1 = window.$1 ='
-	);
+	code = code.replace(/(__sveltekit_[a-zA-Z0-9_]+)\s*=/g, 'globalThis.$1 = window.$1 =');
 
 	// 2) Em module scripts, document.currentScript é null; aponta para o wrapper real
 	code = code.replace(
 		/document\.currentScript\.parentElement/g,
-		'document.querySelector(\'body > div[style*="display: contents"]\') ?? document.querySelector(\'body > div\') ?? document.body'
+		"document.querySelector('body > div[style*=\"display: contents\"]') ?? document.querySelector('body > div') ?? document.body"
 	);
 
 	// 3) Evita falha silenciosa no boot/hidratação

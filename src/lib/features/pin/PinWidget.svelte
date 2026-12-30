@@ -17,24 +17,24 @@
 		updateBookmarkBarSite
 	} from './pin.api';
 
-	let pins = $state<Pin[]>([]);
-	let draggingId = $state<string | null>(null);
-	let dropTargetId = $state<string | null>(null);
-	let didDrag = $state(false);
-	let isReordering = $state(false);
-	let reorderError = $state('');
-	let failedIcons = $state<Record<string, boolean>>({});
-	let deleteErrors = $state<Record<string, string>>({});
-	let apiUnavailable = $state(false);
-	let isPinDialogOpen = $state(false);
-	let dialogMode = $state<'create' | 'edit'>('create');
-	let editingPinId = $state<string | null>(null);
-	let siteName = $state('');
-	let siteUrl = $state('');
-	let nameError = $state('');
-	let urlError = $state('');
-	let formError = $state('');
-	let isSubmitting = $state(false);
+	let pins = $state<Pin[]>([]); // used to store the list of pins
+	let draggingId = $state<string | null>(null); // used to track the id of the pin being dragged
+	let dropTargetId = $state<string | null>(null); // used to track the id of the pin being dropped onto
+	let didDrag = $state(false); // used to track whether the pin is being dragged
+	let isReordering = $state(false); // used to track whether the pin is being reordered
+	let reorderError = $state(''); // used to track whether there is an error during pin reorder
+	let failedIcons = $state<Record<string, boolean>>({}); // used to track whether there is an error during pin creation
+	let deleteErrors = $state<Record<string, string>>({}); // used to track whether there is an error during pin deletion
+	let apiUnavailable = $state(false); // used to track whether the bookmarks API is unavailable
+	let isPinDialogOpen = $state(false); // used to track whether the pin dialog is open
+	let dialogMode = $state<'create' | 'edit'>('create'); // used to track the mode of the pin dialog
+	let editingPinId = $state<string | null>(null); // used to track the id of the pin being edited
+	let siteName = $state(''); // used to track the site name of the pin being edited
+	let siteUrl = $state(''); // used to track the site URL of the pin being edited
+	let nameError = $state(''); // used to track the name error of the pin being edited
+	let urlError = $state(''); // used to track the URL error of the pin being edited
+	let formError = $state(''); // used to track the form error of the pin being edited
+	let isSubmitting = $state(false); // used to track whether the pin form is being submitted
 
 	/** Load the bookmark pins, or clear them when the bookmarks API is unavailable. */
 	async function refreshPins() {
@@ -94,12 +94,15 @@
 		formError = '';
 
 		if (nameError || urlError || isSubmitting) return;
+
+		// Check if the pin is being edited and if the ID is provided.
 		if (dialogMode === 'edit' && !editingPinId) {
 			formError = 'Could not update the pin. Please try again.';
 			return;
 		}
 
 		isSubmitting = true;
+
 		try {
 			const input = { title: siteName, url: siteUrl };
 			if (dialogMode === 'edit' && editingPinId) {
@@ -292,246 +295,235 @@
 	);
 </script>
 
-<Dialog.Root bind:open={isPinDialogOpen} onOpenChange={handleDialogOpenChange}>
-	<section class="mx-auto flex w-full max-w-3xl justify-center" aria-label="Pinned sites">
-		{#if apiUnavailable}
-			<p class="text-center text-xs text-muted-foreground">
-				The <code>chrome.bookmarks</code> API is unavailable.
-			</p>
-		{:else}
-			<ul class="grid w-full max-w-3xl grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-7">
-				{#each pins as pin (pin.id)}
-					<li
-						ondragover={
-							/**
-							 * Forward drag-over events with this card's ID as the potential destination.
-							 * @param event - Native drag-over event.
+<section class="w-full min-w-0">
+	<Dialog.Root bind:open={isPinDialogOpen} onOpenChange={handleDialogOpenChange}>
+		<section class="mx-auto flex w-full min-w-0 flex-col items-center" aria-label="Pinned sites">
+			{#if apiUnavailable}
+				<p class="text-center text-xs text-muted-foreground">
+					The <code>chrome.bookmarks</code> API is unavailable.
+				</p>
+			{:else}
+				<ul
+					class="grid w-full grid-cols-3 gap-2.5 sm:grid-cols-5 sm:gap-3 md:grid-cols-7 lg:grid-cols-9"
+				>
+					{#each pins as pin (pin.id)}
+						<li
+							class="min-w-0"
+							ondragover={/**
+- Forward drag-over events with this card's ID as the potential destination.
+- @param event - Native drag-over event.
 							 */
-							(event) => handleDragOver(event, pin.id)
-						}
-						ondragleave={
-							/**
-							 * Forward drag-leave events with this card's ID for highlight cleanup.
-							 * @param event - Native drag-leave event.
+							(event) => handleDragOver(event, pin.id)}
+							ondragleave={/**
+- Forward drag-leave events with this card's ID for highlight cleanup.
+- @param event - Native drag-leave event.
 							 */
-							(event) => handleDragLeave(event, pin.id)
-						}
-						ondrop={
-							/**
-							 * Forward drops to the reorder handler without returning its promise.
-							 * @param event - Native drop event.
+							(event) => handleDragLeave(event, pin.id)}
+							ondrop={/**
+- Forward drops to the reorder handler without returning its promise.
+- @param event - Native drop event.
 							 */
-							(event) => void handleDrop(event, pin.id)
-						}
-					>
-						<div class="relative">
-							<Button
-								href={pin.url}
-								variant="outline"
-								title={pin.title}
-								aria-label={`${pin.title}. Drag to reorder.`}
-								draggable={!isReordering}
-								ondragstart={
-									/**
-									 * Start dragging this card while preserving its ID for reorder handling.
-									 * @param event - Native drag-start event.
+							(event) => void handleDrop(event, pin.id)}
+						>
+							<div class="relative min-w-0">
+								<Button
+									href={pin.url}
+									variant="outline"
+									title={pin.title}
+									aria-label={`${pin.title}. Drag to reorder.`}
+									draggable={!isReordering}
+									ondragstart={/**
+- Start dragging this card while preserving its ID for reorder handling.
+- @param event - Native drag-start event.
 									 */
-									(event) => handleDragStart(event, pin.id)
-								}
-								ondragend={handleDragEnd}
-								onclick={handleCardClick}
-								class={cn(
-									'group flex aspect-square h-auto w-full flex-col items-center justify-center gap-1.5 overflow-hidden p-2 transition-[opacity,box-shadow,border-color]',
-									draggingId === pin.id && 'opacity-50 ring-2 ring-primary',
-									dropTargetId === pin.id && 'border-primary bg-accent ring-2 ring-primary'
-								)}
-							>
-								<span
-									class="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted/60"
+									(event: DragEvent) => handleDragStart(event, pin.id)}
+									ondragend={handleDragEnd}
+									onclick={handleCardClick}
+									class={cn(
+										'group flex aspect-square h-auto w-full min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden p-2 transition-[opacity,box-shadow,border-color]',
+										draggingId === pin.id && 'opacity-50 ring-2 ring-primary',
+										dropTargetId === pin.id && 'border-primary bg-accent ring-2 ring-primary'
+									)}
 								>
-									{#if failedIcons[pin.id]}
-										<GlobeIcon class="size-4 text-muted-foreground" />
-									{:else}
-										<img
-											src={getFaviconUrl(pin.hostname)}
-											alt=""
-											width="24"
-											height="24"
-											loading="lazy"
-											class="size-6 rounded-sm object-contain"
-											onerror={
-												/**
-												 * Record an unavailable favicon so the globe fallback is shown.
+									<span
+										class="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted/60"
+									>
+										{#if failedIcons[pin.id]}
+											<GlobeIcon class="size-4 text-muted-foreground" />
+										{:else}
+											<img
+												src={getFaviconUrl(pin.hostname)}
+												alt=""
+												width="24"
+												height="24"
+												loading="lazy"
+												class="size-6 rounded-sm object-contain"
+												onerror={/**
+- Record an unavailable favicon so the globe fallback is shown.
 												 */
 												() => {
 													failedIcons[pin.id] = true;
-												}
-											}
-										/>
-									{/if}
-								</span>
+												}}
+											/>
+										{/if}
+									</span>
 
-								<span class="w-full min-w-0 truncate text-center text-xs leading-tight font-medium">
-									{pin.title}
-								</span>
-							</Button>
+									<span
+										class="w-full min-w-0 truncate text-center text-xs leading-tight font-medium"
+									>
+										{pin.title}
+									</span>
+								</Button>
 
-							<DropdownMenu.Root>
-								<DropdownMenu.Trigger
-									type="button"
-									class={cn(
-										buttonVariants({ variant: 'ghost', size: 'icon' }),
-										'absolute top-1 right-1 z-10 size-7'
-									)}
-									aria-label="Pin options"
-									draggable={false}
-									ondragstart={
-										/**
-										 * Cancel dragging and bubbling from the options control to the card.
-										 * @param event - Native drag-start event.
+								<DropdownMenu.Root>
+									<DropdownMenu.Trigger
+										type="button"
+										class={cn(
+											buttonVariants({ variant: 'ghost', size: 'icon' }),
+											'absolute top-1 right-1 z-10 size-7'
+										)}
+										aria-label="Pin options"
+										draggable={false}
+										ondragstart={/**
+- Cancel dragging and bubbling from the options control to the card.
+- @param event - Native drag-start event.
 										 */
-										(event) => {
+										(event: DragEvent) => {
 											event.preventDefault();
 											event.stopPropagation();
-										}
-									}
-									onclick={
-										/**
-										 * Keep the options trigger click from activating the pin link.
-										 * @param event - Click event on the options trigger.
+										}}
+										onclick={/**
+- Keep the options trigger click from activating the pin link.
+- @param event - Click event on the options trigger.
 										 */
-										(event) => event.stopPropagation()
-									}
-								>
-									<Ellipsis aria-hidden="true" />
-								</DropdownMenu.Trigger>
-								<DropdownMenu.Content
-									align="end"
-									sideOffset={4}
-									class="z-50 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
-									onclick={
-										/**
-										 * Keep menu clicks from activating the underlying pin link.
-										 * @param event - Click event inside the menu.
+										(event: MouseEvent) => event.stopPropagation()}
+									>
+										<Ellipsis aria-hidden="true" />
+									</DropdownMenu.Trigger>
+									<DropdownMenu.Content
+										align="end"
+										sideOffset={4}
+										class="z-50 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
+										onclick={/**
+- Keep menu clicks from activating the underlying pin link.
+- @param event - Click event inside the menu.
 										 */
-										(event) => event.stopPropagation()
-									}
-								>
-									<DropdownMenu.Group>
-										<DropdownMenu.Item
-											class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground"
-											onSelect={
-												/** Open the editor with this menu item's pin. */
-												() => openEditDialog(pin)
-											}
-										>
-											<Pencil aria-hidden="true" />
-											Edit
-										</DropdownMenu.Item>
-										<DropdownMenu.Item
-											class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none hover:bg-accent"
-											onSelect={
-												/** Delete this menu item's pin without returning the promise. */
-												() => void handleDeletePin(pin)
-											}
-										>
-											<Trash aria-hidden="true" />
-											Delete
-										</DropdownMenu.Item>
-									</DropdownMenu.Group>
-								</DropdownMenu.Content>
-							</DropdownMenu.Root>
-						</div>
-						{#if deleteErrors[pin.id]}
-							<p class="mt-1 text-center text-xs text-destructive" role="alert">
-								{deleteErrors[pin.id]}
-							</p>
-						{/if}
+										(event: MouseEvent) => event.stopPropagation()}
+									>
+										<DropdownMenu.Group>
+											<DropdownMenu.Item
+												class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none hover:bg-accent hover:text-accent-foreground"
+												onSelect={/** Open the editor with this menu item's pin. */
+												() => openEditDialog(pin)}
+											>
+												<Pencil aria-hidden="true" />
+												Edit
+											</DropdownMenu.Item>
+											<DropdownMenu.Item
+												class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-destructive outline-none hover:bg-accent"
+												onSelect={/** Delete this menu item's pin without returning the promise. */
+												() => void handleDeletePin(pin)}
+											>
+												<Trash aria-hidden="true" />
+												Delete
+											</DropdownMenu.Item>
+										</DropdownMenu.Group>
+									</DropdownMenu.Content>
+								</DropdownMenu.Root>
+							</div>
+							{#if deleteErrors[pin.id]}
+								<p class="mt-1 text-center text-xs break-words text-destructive" role="alert">
+									{deleteErrors[pin.id]}
+								</p>
+							{/if}
+						</li>
+					{/each}
+					<li class="min-w-0">
+						<Dialog.Trigger
+							type="button"
+							title="Add new pin"
+							aria-label="Add new pin"
+							class={cn(
+								buttonVariants({ variant: 'outline' }),
+								'group flex aspect-square h-auto w-full min-w-0 flex-col items-center justify-center gap-1.5 overflow-hidden p-2'
+							)}
+							onclick={openCreateDialog}
+						>
+							<PlusIcon class="size-5 shrink-0" aria-hidden="true" />
+							<span class="w-full min-w-0 truncate text-center text-xs font-medium">
+								Add new pin
+							</span>
+						</Dialog.Trigger>
 					</li>
-				{/each}
-				<li>
-					<Dialog.Trigger
-						type="button"
-						title="Add new pin"
-						aria-label="Add new pin"
-						class={cn(
-							buttonVariants({ variant: 'outline' }),
-							'group flex aspect-square h-auto w-full flex-col items-center justify-center gap-1.5 overflow-hidden p-2'
-						)}
-						onclick={openCreateDialog}
-					>
-						<PlusIcon class="size-5" aria-hidden="true" />
-						<span class="text-center text-xs font-medium">Add new pin</span>
-					</Dialog.Trigger>
-				</li>
-			</ul>
-			{#if reorderError}
-				<p class="mt-3 text-center text-sm text-destructive" role="alert">{reorderError}</p>
-			{/if}
-		{/if}
-	</section>
-
-	<Dialog.Content class="sm:max-w-md">
-		<Dialog.Header>
-			<Dialog.Title>{dialogMode === 'edit' ? 'Edit pin' : 'Add new pin'}</Dialog.Title>
-			<Dialog.Description>
-				{dialogMode === 'edit'
-					? 'Update this website in your bookmarks bar.'
-					: 'Add a website to your bookmarks bar.'}
-			</Dialog.Description>
-		</Dialog.Header>
-
-		<form class="grid gap-5" onsubmit={handleSubmitPin}>
-			<div class="grid gap-4">
-				<div class="grid gap-2">
-					<label for="pin-name" class="text-sm font-medium">Name</label>
-					<Input
-						id="pin-name"
-						bind:value={siteName}
-						placeholder="e.g. GitHub"
-						autocomplete="off"
-						aria-invalid={Boolean(nameError)}
-						aria-describedby={nameError ? 'pin-name-error' : undefined}
-					/>
-					{#if nameError}
-						<p id="pin-name-error" class="text-sm text-destructive" role="alert">{nameError}</p>
-					{/if}
-				</div>
-
-				<div class="grid gap-2">
-					<label for="pin-url" class="text-sm font-medium">URL</label>
-					<Input
-						id="pin-url"
-						bind:value={siteUrl}
-						type="text"
-						inputmode="url"
-						placeholder="https://example.com"
-						autocomplete="url"
-						aria-invalid={Boolean(urlError)}
-						aria-describedby={urlError ? 'pin-url-error' : undefined}
-					/>
-					{#if urlError}
-						<p id="pin-url-error" class="text-sm text-destructive" role="alert">{urlError}</p>
-					{/if}
-				</div>
-
-				{#if formError}
-					<p class="text-sm text-destructive" role="alert">{formError}</p>
+				</ul>
+				{#if reorderError}
+					<p class="mt-3 text-center text-sm text-destructive" role="alert">{reorderError}</p>
 				{/if}
-			</div>
+			{/if}
+		</section>
 
-			<Dialog.Footer>
-				<Dialog.Close
-					type="button"
-					class={buttonVariants({ variant: 'outline' })}
-					disabled={isSubmitting}
-				>
-					Cancel
-				</Dialog.Close>
-				<Button type="submit" variant="default" disabled={isSubmitting}>
-					{dialogMode === 'edit' ? 'Save changes' : 'Add pin'}
-				</Button>
-			</Dialog.Footer>
-		</form>
-	</Dialog.Content>
-</Dialog.Root>
+		<Dialog.Content class="max-w-[calc(100vw-2rem)] sm:max-w-md">
+			<Dialog.Header>
+				<Dialog.Title>{dialogMode === 'edit' ? 'Edit pin' : 'Add new pin'}</Dialog.Title>
+				<Dialog.Description>
+					{dialogMode === 'edit'
+						? 'Update this website in your bookmarks bar.'
+						: 'Add a website to your bookmarks bar.'}
+				</Dialog.Description>
+			</Dialog.Header>
+
+			<form class="grid gap-5" onsubmit={handleSubmitPin}>
+				<div class="grid gap-4">
+					<div class="grid gap-2">
+						<label for="pin-name" class="text-sm font-medium">Name</label>
+						<Input
+							id="pin-name"
+							bind:value={siteName}
+							placeholder="e.g. GitHub"
+							autocomplete="off"
+							aria-invalid={Boolean(nameError)}
+							aria-describedby={nameError ? 'pin-name-error' : undefined}
+						/>
+						{#if nameError}
+							<p id="pin-name-error" class="text-sm text-destructive" role="alert">{nameError}</p>
+						{/if}
+					</div>
+
+					<div class="grid gap-2">
+						<label for="pin-url" class="text-sm font-medium">URL</label>
+						<Input
+							id="pin-url"
+							bind:value={siteUrl}
+							type="text"
+							inputmode="url"
+							placeholder="https://example.com"
+							autocomplete="url"
+							aria-invalid={Boolean(urlError)}
+							aria-describedby={urlError ? 'pin-url-error' : undefined}
+						/>
+						{#if urlError}
+							<p id="pin-url-error" class="text-sm text-destructive" role="alert">{urlError}</p>
+						{/if}
+					</div>
+
+					{#if formError}
+						<p class="text-sm text-destructive" role="alert">{formError}</p>
+					{/if}
+				</div>
+
+				<Dialog.Footer>
+					<Dialog.Close
+						type="button"
+						class={buttonVariants({ variant: 'outline' })}
+						disabled={isSubmitting}
+					>
+						Cancel
+					</Dialog.Close>
+					<Button type="submit" variant="default" disabled={isSubmitting}>
+						{dialogMode === 'edit' ? 'Save changes' : 'Add pin'}
+					</Button>
+				</Dialog.Footer>
+			</form>
+		</Dialog.Content>
+	</Dialog.Root>
+</section>

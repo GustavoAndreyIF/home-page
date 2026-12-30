@@ -42,8 +42,11 @@
 	});
 </script>
 
-<div class="flex justify-center">
-	<InputGroup.Root class="h-10 max-w-3xl">
+<section class="w-full min-w-0">
+	<InputGroup.Root class="h-10 w-full min-w-0">
+		<InputGroup.Addon class="shrink-0">
+			<SearchIcon class="size-4" aria-hidden="true" />
+		</InputGroup.Addon>
 		<InputGroup.Input
 			bind:ref={inputEl}
 			bind:value={query}
@@ -54,12 +57,10 @@
 			spellcheck={false}
 			onkeydown={handleKeyDown}
 			placeholder="Search..."
+			class="min-w-0"
 		/>
-		<InputGroup.Addon>
-			<SearchIcon />
-		</InputGroup.Addon>
-		<InputGroup.Addon align="inline-end">
-			<Kbd>ctrl + K</Kbd>
+		<InputGroup.Addon align="inline-end" class="shrink-0">
+			<Kbd class="hidden sm:inline-flex">ctrl + K</Kbd>
 		</InputGroup.Addon>
 	</InputGroup.Root>
-</div>
+</section>
